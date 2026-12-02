@@ -351,9 +351,9 @@ class ScheduleGlance : GlanceAppWidget() {
                     .padding(8.dp),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                Column(
+                    Column(
                     GlanceModifier.defaultWeight().fillMaxHeight()
-                        .then(if (theme.id == "persona5") GlanceModifier else GlanceModifier.background(ImageProvider(theme.hero)))
+                        .then(if (theme.id in listOf("persona5", "persona3", "metaphor")) GlanceModifier else GlanceModifier.background(ImageProvider(theme.hero)))
                         .padding(11.dp),
                     horizontalAlignment = Alignment.Horizontal.Start
                 ) {
@@ -369,14 +369,15 @@ class ScheduleGlance : GlanceAppWidget() {
                         Spacer(GlanceModifier.height(3.dp))
                         LinearProgressIndicator(progress, GlanceModifier.fillMaxWidth().height(4.dp), ColorProvider(Color(theme.accent)), ColorProvider(if (theme.id == "mono") Color.White else Color(0xFF47415C)))
                     }
-                    GlanceText(focus?.title ?: if (ls.isEmpty()) "Занятий нет" else "Пары на сегодня закончились", GlanceModifier.fillMaxWidth().then(if (theme.id == "persona5") GlanceModifier.background(ImageProvider(R.drawable.widget_persona5_title)).padding(horizontal = 8.dp, vertical = 3.dp) else GlanceModifier), maxLines = if (theme.id == "persona5") 2 else if (next != null && active == null) 2 else 3, style = TextStyle(color = ColorProvider(Color(theme.text)), fontSize = if (theme.id == "persona5") 12.sp else if (next != null && active == null) 12.sp else 14.sp, fontWeight = androidx.glance.text.FontWeight.Bold, fontStyle = if (theme.id == "persona5") androidx.glance.text.FontStyle.Italic else androidx.glance.text.FontStyle.Normal))
+                    GlanceText(focus?.title ?: if (ls.isEmpty()) "Занятий нет" else "Пары на сегодня закончились", GlanceModifier.fillMaxWidth().then(if (theme.id == "persona5") GlanceModifier.background(ImageProvider(R.drawable.widget_persona5_title)).padding(horizontal = 8.dp, vertical = 3.dp) else GlanceModifier), maxLines = if (theme.id == "persona5" || theme.id == "persona3" || theme.id == "metaphor") 3 else if (next != null && active == null) 2 else 3, style = TextStyle(color = ColorProvider(Color(theme.text)), fontSize = when(theme.id) { "persona5" -> 12.sp; "persona3" -> 17.sp; "metaphor" -> 18.sp; else -> if (next != null && active == null) 12.sp else 14.sp }, fontWeight = androidx.glance.text.FontWeight.Bold, fontStyle = if (theme.id in listOf("persona5", "persona3", "metaphor")) androidx.glance.text.FontStyle.Italic else androidx.glance.text.FontStyle.Normal))
                     if (focus != null && (focus.kind.isNotBlank() || focus.room.isNotBlank())) {
                         val detail = listOf(focus.kind, focus.room.takeIf { it.isNotBlank() }?.let { "📍 $it" }).filterNotNull().filter(String::isNotBlank).joinToString(" · ")
                         GlanceText(detail, GlanceModifier.then(if (theme.id == "persona5") GlanceModifier.background(ImageProvider(R.drawable.widget_persona5_meta)) else GlanceModifier).padding(horizontal = 5.dp, vertical = 2.dp), maxLines = 1, style = TextStyle(color = ColorProvider(Color(theme.accentSoft)), fontSize = 9.sp, fontWeight = androidx.glance.text.FontWeight.Medium, fontStyle = if (theme.id == "persona5") androidx.glance.text.FontStyle.Italic else androidx.glance.text.FontStyle.Normal))
                     }
-                    if (theme.id == "persona5" && active != null && focus != null) {
+                    if (theme.id in listOf("persona5", "persona3", "metaphor") && active != null && focus != null) {
                         Spacer(GlanceModifier.height(3.dp))
-                        GlanceText("${focus.from} – ${focus.to}", GlanceModifier.background(ImageProvider(R.drawable.widget_persona5_timeplate)).padding(horizontal = 7.dp, vertical = 3.dp), style = TextStyle(color = ColorProvider(Color.Black), fontSize = 13.sp, fontWeight = androidx.glance.text.FontWeight.Bold, fontStyle = androidx.glance.text.FontStyle.Italic))
+                        val timePlate = when(theme.id) { "persona5" -> R.drawable.widget_persona5_timeplate; "persona3" -> R.drawable.widget_p3_timeplate; else -> R.drawable.widget_metaphor_timeplate }
+                        GlanceText("${focus.from} – ${focus.to}", GlanceModifier.background(ImageProvider(timePlate)).padding(horizontal = 8.dp, vertical = 4.dp), style = TextStyle(color = ColorProvider(if(theme.id == "persona3") Color(0xFF06265D) else if(theme.id == "metaphor") Color(0xFF132D2A) else Color.Black), fontSize = 14.sp, fontWeight = androidx.glance.text.FontWeight.Bold, fontStyle = androidx.glance.text.FontStyle.Italic))
                         Spacer(GlanceModifier.height(3.dp))
                         LinearProgressIndicator(progress, GlanceModifier.fillMaxWidth().height(4.dp), ColorProvider(Color(theme.accent)), ColorProvider(Color.White))
                         if (countdownViews != null) AndroidRemoteViews(countdownViews, GlanceModifier.fillMaxWidth())
@@ -422,6 +423,7 @@ class ScheduleGlance : GlanceAppWidget() {
                                         .then(when {
                                             theme.id == "persona5" -> GlanceModifier.background(ImageProvider(if (isCurrent) R.drawable.widget_persona5_row_current else R.drawable.widget_persona5_row))
                                             theme.id == "metaphor" -> GlanceModifier.background(ImageProvider(if (isCurrent) R.drawable.widget_metaphor_row_current else R.drawable.widget_metaphor_row))
+                                            theme.id == "persona3" -> GlanceModifier.background(ImageProvider(if (isCurrent) R.drawable.widget_p3_row_current else R.drawable.widget_p3_row))
                                             isCurrent -> GlanceModifier.background(ImageProvider(theme.chip))
                                             else -> GlanceModifier
                                         })
@@ -431,7 +433,7 @@ class ScheduleGlance : GlanceAppWidget() {
                                     val rowInk = if (theme.id == "metaphor" && !isCurrent && !isPast) Color(0xFF17312D) else Color(theme.text)
                                     GlanceText("${lesson.code}", GlanceModifier.width(27.dp), style = TextStyle(color = ColorProvider(if (isPast) Color(theme.muted) else if (theme.id == "metaphor" && !isCurrent) Color(0xFF8A2927) else Color(theme.rowColors[index % theme.rowColors.size])), fontSize = 10.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
                                     Column(GlanceModifier.defaultWeight()) {
-                                        GlanceText(lesson.title, maxLines = 1, style = TextStyle(color = ColorProvider(if (isPast) Color(theme.muted) else rowInk), fontSize = 10.sp, fontWeight = if (isCurrent) androidx.glance.text.FontWeight.Bold else androidx.glance.text.FontWeight.Medium))
+                                        GlanceText(lesson.title, maxLines = 1, style = TextStyle(color = ColorProvider(if (isPast) Color(theme.muted) else rowInk), fontSize = if(theme.id == "persona3" || theme.id == "metaphor") 11.sp else 10.sp, fontWeight = if (isCurrent) androidx.glance.text.FontWeight.Bold else androidx.glance.text.FontWeight.Medium, fontStyle = if(theme.id == "persona3" || theme.id == "metaphor") androidx.glance.text.FontStyle.Italic else androidx.glance.text.FontStyle.Normal))
                                         GlanceText("${lesson.from}–${lesson.to}${if (lesson.room.isNotBlank()) " · ${lesson.room}" else ""}", maxLines = 1, style = TextStyle(color = ColorProvider(if (theme.id == "metaphor" && !isPast) Color(0xFF5A6256) else Color(theme.muted)), fontSize = 8.sp))
                                     }
                                 }
