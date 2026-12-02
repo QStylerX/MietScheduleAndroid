@@ -1,0 +1,3 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><bitmap android:src="@drawable/widget_gta6_bg" android:gravity="fill" /></item>
+</layer-list>

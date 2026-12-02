@@ -1,0 +1,28 @@
+# Gradle and build output
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Android Studio and machine-specific settings
+.idea/
+local.properties
+*.iml
+.DS_Store
+Thumbs.db
+
+# Generated APK/AAB files; publish releases separately
+*.apk
+*.aab
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Signing keys and local credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
+.env
+.env.*
